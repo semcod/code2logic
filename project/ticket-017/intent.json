@@ -39,7 +39,7 @@
     },
     "architecture": {
       "status": "accepted",
-      "decision": "Bump goal, costs, and subactor-subllm lower bounds in pyproject.toml to latest verified PyPI and workspace releases.",
+      "decision": "Bump costs and subactor-subllm lower bounds in pyproject.toml to latest verified PyPI releases while keeping goal>=2.1.0 for Python 3.11 compatibility.",
       "components": [
         {
           "name": "dependency-manifests",
