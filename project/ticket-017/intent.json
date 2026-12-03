@@ -1,0 +1,73 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-017",
+  "summary": "Bump outdated dependencies via wellman deps sync",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-017/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "pyproject.toml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "10e886e51cc53a60a4a01cb18af6a30a1c86fb14",
+    "targetBranch": "main",
+    "outcome": "Update outdated workspace and PyPI dependency floor constraints in pyproject.toml via wellman deps sync under wellmanifest/dependency-updates.",
+    "nonGoals": [
+      "Do not modify code2logic analysis or code generation runtime modules",
+      "Do not upgrade major parser libraries such as tree-sitter or networkx outside verified scope"
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Bump goal, costs, and subactor-subllm lower bounds in pyproject.toml to latest verified PyPI and workspace releases.",
+      "components": [
+        {
+          "name": "dependency-manifests",
+          "paths": [
+            "pyproject.toml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the commit bumping pyproject.toml dependency floors."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. pytest -q",
+          "./project/governance-check.sh --base origin/main"
+        ],
+        "evidence": "code2logic pytest suite and governance checks pass after pyproject.toml update."
+      }
+    ]
+  }
+}
