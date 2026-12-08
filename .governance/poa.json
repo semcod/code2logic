@@ -1,0 +1,53 @@
+{
+  "schema": "poa.process/v1",
+  "process_ref": "poa://semcod/process/code2logic-static-analysis/v1",
+  "title": "Read-only Code2Logic AST/CFG/DFG analysis and query verification",
+  "owner": "service:code2logic-analyzer",
+  "input_schema_ref": "schema://semcod/code2logic/analysis-request/v1",
+  "output_schema_ref": "schema://semcod/code2logic/analysis-report/v1",
+  "policy_refs": [
+    "policy://semcod/code2logic/read-only-analysis/v1"
+  ],
+  "steps": [
+    {
+      "id": "parse-sources",
+      "capability_ref": "capability://semcod/code2logic/parse-project/v1",
+      "kind": "query",
+      "effects": [
+        "read_data"
+      ],
+      "depends_on": [],
+      "requires_approval": false,
+      "timeout_seconds": 60,
+      "max_attempts": 1,
+      "idempotency": "read_only",
+      "verification": [
+        {
+          "capability_ref": "capability://semcod/code2logic/parse-project/v1",
+          "expectation_schema_ref": "schema://semcod/code2logic/project-ir/v1"
+        }
+      ]
+    },
+    {
+      "id": "analyze-flows",
+      "capability_ref": "capability://semcod/code2logic/analyze-flows/v1",
+      "kind": "query",
+      "effects": [
+        "read_data"
+      ],
+      "depends_on": [
+        "parse-sources"
+      ],
+      "requires_approval": false,
+      "timeout_seconds": 60,
+      "max_attempts": 1,
+      "idempotency": "read_only",
+      "verification": [
+        {
+          "capability_ref": "capability://semcod/code2logic/analyze-flows/v1",
+          "expectation_schema_ref": "schema://semcod/code2logic/analysis-report/v1"
+        }
+      ]
+    }
+  ]
+}
