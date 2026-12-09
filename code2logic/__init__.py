@@ -70,6 +70,14 @@ from .data_flow import (
     data_flow_for_function,
 )
 from .dependency import DependencyAnalyzer
+from .effects import (
+    SCHEMA as EFFECTS_SCHEMA,
+    EffectReport,
+    SideEffect,
+    SymbolEffects,
+    analyze_effects,
+    classify_call,
+)
 from .errors import (
     AnalysisError,
     AnalysisResult,
