@@ -60,6 +60,15 @@ from .code_review import (
     check_security_issues,
 )
 from .config import Config, get_api_key, get_model, load_env
+from .data_flow import (
+    SCHEMA as DFG_SCHEMA,
+    DataFlowEdge,
+    DataFlowGraph,
+    DataFlowNode,
+    FunctionDataFlow,
+    build_data_flow,
+    data_flow_for_function,
+)
 from .dependency import DependencyAnalyzer
 from .errors import (
     AnalysisError,
