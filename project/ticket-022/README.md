@@ -39,6 +39,27 @@ porażkę, mimo że sam zestaw testów jest zielony.
 Brak zmiany zachowania produktu: wymuszona jest wyłącznie lokalna (wbudowana) mapa
 kosztów; nie jest wyłączane żadne inne API LiteLLM.
 
+## Drugi bloker: brak gramatyki JS w sandboxie
+
+Po naprawie LiteLLM gate ujawnił realny problem środowiskowy:
+
+```
+FAILED tests/test_parser_integrity.py::TestJavaScriptFunctionExtraction::test_const_arrow_function
+FAILED ::test_commonjs_require_imports
+FAILED ::test_class_with_methods
+3 failed, 402 passed, 1 skipped
+```
+
+Sandbox gate'a ma binding `tree-sitter`, ale bez gramatyki `tree_sitter_javascript`,
+więc fixture schodzi na `UniversalParser` (regex) i trzy testy asertujące dokładne
+AST JS failują zamiast się pominąć.
+
+Zmiana:
+- `code2logic/parsers.py` — nowy `is_javascript_ast_available()` (cache, fail-closed):
+  sprawdza, czy `TreeSitterParser` faktycznie zainicjalizował parser JS.
+- `tests/test_parser_integrity.py` — `requires_javascript_ast` skipif na trzech
+  testach wymagających prawdziwej gramatyki + dwa testy guardu (monkeypatch flagi).
+
 ## Acceptance criteria
 
 - [x] AC-01: `import code2logic` ustawia `LITELLM_LOCAL_MODEL_COST_MAP` zanim LiteLLM
@@ -49,6 +70,9 @@ kosztów; nie jest wyłączane żadne inne API LiteLLM.
       `406 passed`, `0` wystąpień „Failed to fetch remote model cost map".
 - [x] AC-04: Zachowanie produktu bez zmian — żadne inne wywołania LiteLLM nie są
       modyfikowane.
+- [x] AC-05: Bez gramatyki JS (jak w sandboxie gate'a) testy wymagające AST skipują
+      się, a nie failują: `404 passed, 4 skipped, 0 failed` (było `3 failed`).
+- [x] AC-06: Z gramatyką JS: `408 passed` (406 + 2 nowe testy guardu).
 
 ## Evidence
 
