@@ -23,6 +23,15 @@ __author__ = "Softreck"
 __email__ = "info@softreck.dev"
 __license__ = "MIT"
 
+# Model pricing must stay local: LiteLLM otherwise performs a network fetch of
+# its remote cost map during the first import, which fails in offline
+# local-verification sandboxes and previously turned a green test run into a
+# spurious gate failure. Setting this before submodule imports fixes every entry
+# point (CLI, pytest plugin, library use) in one place.
+import os as _os
+
+_os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+
 from .adaptive import (
     LLM_CAPABILITIES,
     AdaptiveReproducer,
