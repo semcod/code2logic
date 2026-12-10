@@ -76,6 +76,14 @@ from .conflicts import (
     ResourceConflict,
     analyze_resource_conflicts,
 )
+from .control_flow import (
+    SCHEMA as CONTROL_FLOW_SCHEMA,
+    Condition,
+    ControlFlowReport,
+    Loop,
+    SymbolControlFlow,
+    extract_control_flow,
+)
 from .data_flow import (
     SCHEMA as DFG_SCHEMA,
     DataFlowEdge,
