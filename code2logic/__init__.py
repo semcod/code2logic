@@ -60,6 +60,13 @@ from .code_review import (
     check_security_issues,
 )
 from .config import Config, get_api_key, get_model, load_env
+from .conflicts import (
+    SCHEMA as CONFLICTS_SCHEMA,
+    ConflictReport,
+    ResourceAccess,
+    ResourceConflict,
+    analyze_resource_conflicts,
+)
 from .data_flow import (
     SCHEMA as DFG_SCHEMA,
     DataFlowEdge,
