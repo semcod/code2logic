@@ -12,7 +12,17 @@ import pytest
 from code2logic.parsers import (
     TreeSitterParser,
     UniversalParser,
+    is_javascript_ast_available,
     is_tree_sitter_available,
+)
+
+# Tests below assert exact AST semantics for JavaScript: they need the real
+# Tree-sitter grammar, not the regex fallback of UniversalParser. Minimal or
+# offline verification sandboxes may ship the binding without the JS grammar,
+# which used to surface as hard failures instead of skips.
+requires_javascript_ast = pytest.mark.skipif(
+    not is_javascript_ast_available(),
+    reason="Requires Tree-sitter JavaScript grammar",
 )
 
 
@@ -321,6 +331,7 @@ class TestJavaScriptFunctionExtraction:
         fn = next(f for f in result.functions if f.name == "fetchData")
         assert fn.is_async
 
+    @requires_javascript_ast
     def test_const_arrow_function(self, parser):
         code = "const getArg = (name, def) => {\n  return name;\n};\n"
         result = parse_js(parser, code)
@@ -400,12 +411,14 @@ module.exports = { foo, bar };
         assert "foo" in result.exports
         assert "bar" in result.exports
 
+    @requires_javascript_ast
     def test_commonjs_require_imports(self, parser):
         code = "const fs = require('fs');\nconst path = require('path');\n"
         result = parse_js(parser, code)
         assert "fs" in result.imports
         assert "path" in result.imports
 
+    @requires_javascript_ast
     def test_class_with_methods(self, parser):
         code = """class FileProcessor {
   constructor(rootDir) {
@@ -467,3 +480,20 @@ class Profiler:
         # Params should include client and verbose
         params_str = ",".join(init_method.params)
         assert "self" in params_str or len(init_method.params) >= 1
+
+
+class TestJavascriptGrammarGuard:
+    """The JS guard must fail closed when the optional grammar is absent."""
+
+    def test_guard_reports_missing_grammar(self, monkeypatch):
+        from code2logic import parsers
+
+        monkeypatch.setattr(parsers, "_JAVASCRIPT_AST_AVAILABLE", False)
+        assert parsers.is_javascript_ast_available() is False
+
+    def test_guard_reports_present_grammar(self, monkeypatch):
+        from code2logic import parsers
+
+        monkeypatch.setattr(parsers, "_JAVASCRIPT_AST_AVAILABLE", True)
+        assert parsers.is_javascript_ast_available() is True
+

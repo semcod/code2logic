@@ -2,6 +2,14 @@
 Pytest configuration and fixtures for code2logic tests.
 """
 
+import os
+
+# Keep model pricing local. LiteLLM otherwise fetches its remote model cost map
+# at import time, which fails inside the offline local-verification sandbox and
+# surfaced as a spurious gate failure ("Failed to fetch remote model cost map").
+# The bundled cost map is sufficient for tests.
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+
 import pytest
 import tempfile
 from pathlib import Path

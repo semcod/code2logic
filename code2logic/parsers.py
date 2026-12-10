@@ -3051,3 +3051,25 @@ class UniversalParser:
 def is_tree_sitter_available() -> bool:
     """Check if Tree-sitter is available."""
     return TREE_SITTER_AVAILABLE
+
+
+_JAVASCRIPT_AST_AVAILABLE: Optional[bool] = None
+
+
+def is_javascript_ast_available() -> bool:
+    """Check whether the real Tree-sitter JavaScript grammar can be used.
+
+    ``TREE_SITTER_AVAILABLE`` covers the shared binding only; optional grammars
+    (JavaScript) may be missing in minimal or offline verification sandboxes.
+    Callers that assert exact AST semantics must guard on this instead of
+    silently accepting the regex fallback of ``UniversalParser``.
+    """
+    global _JAVASCRIPT_AST_AVAILABLE
+    if _JAVASCRIPT_AST_AVAILABLE is None:
+        try:
+            probe = TreeSitterParser()
+        except Exception:
+            _JAVASCRIPT_AST_AVAILABLE = False
+        else:
+            _JAVASCRIPT_AST_AVAILABLE = bool(probe.parsers.get("javascript"))
+    return _JAVASCRIPT_AST_AVAILABLE
