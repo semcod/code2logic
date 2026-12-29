@@ -1,0 +1,159 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "semcod-code2logic",
+  "version": "1.0.0",
+  "repository": "https://github.com/semcod/code2logic",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "extract_code2logic_control_flow",
+      "uri": "proc://semcod-code2logic/extract-control-flow/v1",
+      "description": "Extract control-flow conditions and loops from Python source code into a structured report.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "code2logic/control_flow.py:extract_control_flow",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "build_code2logic_data_flow",
+      "uri": "proc://semcod-code2logic/build-data-flow/v1",
+      "description": "Build a data-flow graph from Python source code.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "code2logic/data_flow.py:build_data_flow",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "analyze_code2logic_effects",
+      "uri": "proc://semcod-code2logic/analyze-effects/v1",
+      "description": "Analyze side effects of functions and methods in Python source code.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "code2logic/effects.py:analyze_effects",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "analyze_code2logic_resource_conflicts",
+      "uri": "proc://semcod-code2logic/analyze-resource-conflicts/v1",
+      "description": "Analyze potential resource accesses and conflicts in Python source code.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "code2logic/conflicts.py:analyze_resource_conflicts",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "compact_code2logic_imports",
+      "uri": "proc://semcod-code2logic/compact-imports/v1",
+      "description": "Compact Python import strings by grouping submodules under their parent module.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "code2logic/shared_utils.py:compact_imports",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "imports"
+        ],
+        "properties": {
+          "imports": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "max_items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "estimate_code2logic_tokens",
+      "uri": "proc://semcod-code2logic/estimate-tokens/v1",
+      "description": "Estimate the token count for a plain text snippet.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "code2logic/utils.py:estimate_tokens",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}
