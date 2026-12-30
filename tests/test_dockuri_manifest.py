@@ -100,6 +100,35 @@ def test_dockuri_manifest_structure_and_closed_schemas() -> None:
         assert input_schema["additionalProperties"] is False
         assert isinstance(input_schema["properties"], dict)
 
+        _assert_closed_output_schema(op.get("outputSchema"), f"{op_id}.outputSchema")
+
+
+def _assert_closed_output_schema(schema: Any, label: str) -> None:
+    assert isinstance(schema, dict) and schema, f"{label} must be a non-empty dict"
+    for kw in ("anyOf", "oneOf"):
+        branches = schema.get(kw)
+        if isinstance(branches, list) and branches:
+            for idx, branch in enumerate(branches):
+                _assert_closed_output_schema(branch, f"{label}.{kw}[{idx}]")
+            return
+    schema_type = schema.get("type")
+    if isinstance(schema_type, list):
+        type_list = schema_type
+    else:
+        type_list = [schema_type] if schema_type is not None else []
+    if "object" in type_list:
+        shape_keys = ("properties", "required", "additionalProperties")
+        assert any(k in schema for k in shape_keys), f"{label} bare object"
+        additional = schema.get("additionalProperties")
+        is_closed = additional is False or (isinstance(additional, dict) and bool(additional))
+        assert is_closed, f"{label} open object"
+        for prop_name, prop_schema in schema.get("properties", {}).items():
+            _assert_closed_output_schema(prop_schema, f"{label}.{prop_name}")
+    if "array" in type_list:
+        assert isinstance(schema.get("items"), dict), f"{label} open array"
+        _assert_closed_output_schema(schema["items"], f"{label}.items")
+    assert type_list or "const" in schema or "enum" in schema, f"{label} unconstrained"
+
 
 def test_runtime_refs_resolve_and_invoke_all_six_operations() -> None:
     manifest = _load_manifest()
